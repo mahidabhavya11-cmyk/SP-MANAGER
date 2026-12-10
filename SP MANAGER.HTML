@@ -1,0 +1,562 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SP Manager</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f2f5fa;color:#17233c}
+header{background:#101e3c;color:white;padding:22px;text-align:center}
+header h1{margin:0;font-size:27px}
+header p{color:#b9d4ff;margin-bottom:0}
+nav{display:flex;overflow-x:auto;background:white;padding:10px;gap:8px;position:sticky;top:0}
+nav button{border:0;padding:12px 16px;border-radius:8px;background:#eaf0fa;white-space:nowrap;cursor:pointer;font-weight:bold}
+nav button.active{background:#174ea6;color:white}
+main{max-width:950px;margin:auto;padding:18px}
+.card{background:white;border-radius:14px;padding:19px;margin-bottom:16px;box-shadow:0 3px 12px #0000000c}
+h2{font-size:19px;margin-top:0}
+.primary,.secondary{border:0;padding:13px 18px;border-radius:9px;cursor:pointer;font-weight:bold;margin:4px}
+.primary{background:#174ea6;color:white}
+.secondary{background:#eaf0fa;color:#174ea6}
+.danger{background:#ffe8e8;color:#c22}
+input,select{width:100%;padding:12px;margin:8px 0 14px;border:1px solid #ccd5e3;border-radius:8px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #eee;flex-wrap:wrap}
+.big{font-size:25px;font-weight:bold;color:#174ea6;margin:12px 0}
+.hidden{display:none}
+audio{width:100%;margin-top:12px}
+small{color:#68758a}
+.status{color:#16834c;font-weight:bold}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🎵 SP Manager</h1>
+<p>Smart School Prayer & Assembly Manager</p>
+</header>
+
+<nav>
+<button class="active" onclick="showPage('home',this)">Dashboard</button>
+<button onclick="showPage('prayers',this)">Prayers</button>
+<button onclick="showPage('anthem',this)">National Anthem & Song</button>
+<button onclick="showPage('schedule',this)">Schedule</button>
+<button onclick="showPage('settings',this)">Settings</button>
+</nav>
+
+<main>
+
+<section id="home">
+<div class="card">
+<small>TODAY'S DATE</small>
+<div class="big" id="today"></div>
+<h2>Today's Assembly</h2>
+<p><b>Prayer:</b> <span id="todayPrayer">Not scheduled</span></p>
+<p><b>National Anthem:</b> <span id="todayAnthem">Not scheduled</span></p>
+<p><b>National Song:</b> <span id="todaySong">Not scheduled</span></p>
+
+<button class="primary" onclick="playToday()">▶ PLAY PRAYER</button>
+<button class="secondary" onclick="playAnthem()">▶ PLAY ANTHEM</button>
+<button class="secondary" onclick="playSong()">▶ PLAY NATIONAL SONG</button>
+<hr>
+<button class="primary" onclick="playAssembly()">▶ COMPLETE ASSEMBLY</button>
+<button class="secondary" onclick="stopAudio()">■ STOP</button>
+</div>
+
+<div class="card">
+<h2>Audio Player</h2>
+<p id="trackName">No audio playing</p>
+<audio id="player" controls></audio>
+<p id="playStatus" class="status">Ready</p>
+</div>
+
+<div class="card">
+<h2>Library Statistics</h2>
+<p>Total Prayers: <b id="totalPrayers">0</b></p>
+<p>National Anthem: <b id="anthemCount">0</b></p>
+<p>National Song: <b id="songCount">0</b></p>
+</div>
+</section>
+
+<section id="prayers" class="hidden">
+<div class="card">
+<h2>Upload New Prayer</h2>
+<label>Prayer Name</label>
+<input id="prayerName" placeholder="Enter prayer name">
+<label>Audio File</label>
+<input id="prayerFile" type="file" accept="audio/*">
+<button class="primary" onclick="addPrayer()">Upload Prayer</button>
+</div>
+<div class="card">
+<h2>Saved Prayers</h2>
+<div id="prayerList"></div>
+</div>
+</section>
+
+<section id="anthem" class="hidden">
+<div class="card">
+<h2>🇮🇳 National Anthem</h2>
+<label>Anthem Name</label>
+<input id="anthemName" value="Jana Gana Mana">
+<label>Upload Anthem Audio</label>
+<input id="anthemFile" type="file" accept="audio/*">
+<button class="primary" onclick="uploadAnthem()">Save National Anthem</button>
+<div id="anthemList"></div>
+</div>
+
+<div class="card">
+<h2>🇮🇳 National Song</h2>
+<label>Song Name</label>
+<input id="songName" value="Vande Mataram">
+<label>Upload National Song Audio</label>
+<input id="songFile" type="file" accept="audio/*">
+<button class="primary" onclick="uploadSong()">Save National Song</button>
+<div id="songList"></div>
+</div>
+</section>
+
+<section id="schedule" class="hidden">
+<div class="card">
+<h2>Weekly Assembly Schedule</h2>
+<div id="scheduleList"></div>
+<button class="primary" onclick="saveSchedule()">Save Weekly Schedule</button>
+</div>
+
+<div class="card">
+<h2>Special Day Schedule</h2>
+<label>Date</label>
+<input type="date" id="specialDate">
+<label>Prayer</label>
+<select id="specialPrayer"></select>
+<label>National Anthem</label>
+<select id="specialAnthem">
+<option value="yes">Include Anthem</option>
+<option value="no">Do not include</option>
+</select>
+<label>National Song</label>
+<select id="specialSong">
+<option value="yes">Include National Song</option>
+<option value="no">Do not include</option>
+</select>
+<button class="primary" onclick="saveSpecial()">Save Special Day</button>
+<div id="specialList"></div>
+</div>
+</section>
+
+<section id="settings" class="hidden">
+<div class="card">
+<h2>School Settings</h2>
+<label>School Name</label>
+<input id="schoolName" placeholder="Enter school name">
+<button class="primary" onclick="saveSchool()">Save School Name</button>
+</div>
+</section>
+
+</main>
+
+<script>
+let prayers=[];
+let anthem=null;
+let song=null;
+let schedule={};
+let special={};
+let school="My School";
+let sequence=[];
+let sequenceIndex=0;
+const player=document.getElementById("player");
+
+const days=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+
+function saveData(){
+localStorage.setItem("spSchedule",JSON.stringify(schedule));
+localStorage.setItem("spSpecial",JSON.stringify(special));
+localStorage.setItem("spSchool",school);
+}
+
+function showPage(id,btn){
+document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+btn.classList.add("active");
+}
+
+function updateDate(){
+document.getElementById("today").textContent=
+new Date().toLocaleDateString("en-IN",{
+weekday:"long",day:"numeric",month:"long",year:"numeric"
+});
+}
+
+function getTodaySchedule(){
+let date=new Date().toLocaleDateString("en-CA");
+let day=days[new Date().getDay()];
+return special[date]||schedule[day]||{};
+}
+
+function refresh(){
+let s=getTodaySchedule();
+
+document.getElementById("todayPrayer").textContent=s.prayer||"Not scheduled";
+document.getElementById("todayAnthem").textContent=
+s.anthem&&anthem?anthem.name:"Not included";
+document.getElementById("todaySong").textContent=
+s.song&&song?song.name:"Not included";
+
+document.getElementById("totalPrayers").textContent=prayers.length;
+document.getElementById("anthemCount").textContent=anthem?1:0;
+document.getElementById("songCount").textContent=song?1:0;
+
+renderPrayers();
+renderSchedule();
+renderAnthem();
+renderSong();
+updateSpecialOptions();
+renderSpecial();
+}
+
+function readAudio(file,callback){
+let reader=new FileReader();
+reader.onload=()=>{
+callback(reader.result);
+};
+reader.onerror=()=>alert("Unable to read audio file.");
+reader.readAsDataURL(file);
+}
+
+function addPrayer(){
+let name=document.getElementById("prayerName").value.trim();
+let file=document.getElementById("prayerFile").files[0];
+if(!name||!file)return alert("Enter prayer name and select audio.");
+
+readAudio(file,data=>{
+prayers.push({id:Date.now(),name,data});
+savePrayers();
+document.getElementById("prayerName").value="";
+document.getElementById("prayerFile").value="";
+refresh();
+alert("Prayer uploaded successfully!");
+});
+}
+
+function savePrayers(){
+try{
+localStorage.setItem("spPrayers",JSON.stringify(prayers));
+}catch(e){
+alert("Storage full. Please use a smaller audio file.");
+}
+}
+
+function uploadAnthem(){
+let file=document.getElementById("anthemFile").files[0];
+let name=document.getElementById("anthemName").value.trim();
+if(!file||!name)return alert("Enter name and select audio.");
+
+readAudio(file,data=>{
+anthem={name,data};
+try{
+localStorage.setItem("spAnthem",JSON.stringify(anthem));
+refresh();
+alert("National Anthem saved!");
+}catch(e){
+alert("Storage full. Please use a smaller audio file.");
+}
+});
+}
+
+function uploadSong(){
+let file=document.getElementById("songFile").files[0];
+let name=document.getElementById("songName").value.trim();
+if(!file||!name)return alert("Enter name and select audio.");
+
+readAudio(file,data=>{
+song={name,data};
+try{
+localStorage.setItem("spSong",JSON.stringify(song));
+refresh();
+alert("National Song saved!");
+}catch(e){
+alert("Storage full. Please use a smaller audio file.");
+}
+});
+}
+
+function renderPrayers(){
+let el=document.getElementById("prayerList");
+el.innerHTML="";
+
+prayers.forEach(p=>{
+let row=document.createElement("div");
+row.className="item";
+let name=document.createElement("b");
+name.textContent=p.name;
+
+let play=document.createElement("button");
+play.className="secondary";
+play.textContent="▶ Play";
+play.onclick=()=>playData(p.data,p.name);
+
+let del=document.createElement("button");
+del.className="secondary danger";
+del.textContent="Delete";
+del.onclick=()=>{
+if(confirm("Delete this prayer?")){
+prayers=prayers.filter(x=>x.id!==p.id);
+Object.keys(schedule).forEach(k=>{
+if(schedule[k].prayer===p.name)schedule[k].prayer="";
+});
+Object.keys(special).forEach(k=>{
+if(special[k].prayer===p.name)special[k].prayer="";
+});
+savePrayers();
+saveData();
+refresh();
+}
+};
+
+row.append(name,play,del);
+el.appendChild(row);
+});
+}
+
+function renderAnthem(){
+let el=document.getElementById("anthemList");
+el.innerHTML="";
+if(!anthem){el.textContent="No anthem uploaded.";return;}
+
+let p=document.createElement("p");
+p.textContent=anthem.name;
+let b=document.createElement("button");
+b.className="primary";
+b.textContent="▶ Play Anthem";
+b.onclick=playAnthem;
+el.append(p,b);
+}
+
+function renderSong(){
+let el=document.getElementById("songList");
+el.innerHTML="";
+if(!song){el.textContent="No national song uploaded.";return;}
+
+let p=document.createElement("p");
+p.textContent=song.name;
+let b=document.createElement("button");
+b.className="primary";
+b.textContent="▶ Play National Song";
+b.onclick=playSong;
+el.append(p,b);
+}
+
+function playData(data,name){
+if(!data)return;
+stopAudio();
+player.src=data;
+document.getElementById("trackName").textContent=name;
+document.getElementById("playStatus").textContent="Playing...";
+player.play().catch(()=>{
+document.getElementById("playStatus").textContent="Press Play on the audio player.";
+});
+}
+
+function stopAudio(){
+player.pause();
+player.currentTime=0;
+sequence=[];
+sequenceIndex=0;
+player.onended=null;
+document.getElementById("playStatus").textContent="Stopped";
+}
+
+function playToday(){
+let p=prayers.find(x=>x.name===getTodaySchedule().prayer);
+if(!p)return alert("No prayer available for today.");
+playData(p.data,p.name);
+}
+
+function playAnthem(){
+if(!anthem)return alert("Upload National Anthem first.");
+playData(anthem.data,anthem.name);
+}
+
+function playSong(){
+if(!song)return alert("Upload National Song first.");
+playData(song.data,song.name);
+}
+
+function playAssembly(){
+let s=getTodaySchedule();
+let tracks=[];
+
+let p=prayers.find(x=>x.name===s.prayer);
+if(p)tracks.push(p);
+if(s.anthem&&anthem)tracks.push(anthem);
+if(s.song&&song)tracks.push(song);
+
+if(tracks.length===0)return alert("Today's assembly is not scheduled.");
+
+stopAudio();
+sequence=tracks;
+sequenceIndex=0;
+playNext();
+}
+
+function playNext(){
+if(sequenceIndex>=sequence.length){
+sequence=[];
+player.onended=null;
+document.getElementById("playStatus").textContent="Assembly completed!";
+return;
+}
+
+let track=sequence[sequenceIndex++];
+player.onended=playNext;
+player.src=track.data;
+document.getElementById("trackName").textContent=track.name;
+document.getElementById("playStatus").textContent="Playing...";
+player.play().catch(()=>{
+document.getElementById("playStatus").textContent="Press Play to continue.";
+});
+}
+
+function renderSchedule(){
+let el=document.getElementById("scheduleList");
+el.innerHTML="";
+
+days.forEach(day=>{
+let s=schedule[day]||{};
+let row=document.createElement("div");
+row.className="card";
+
+let title=document.createElement("h3");
+title.textContent=day;
+
+let prayer=document.createElement("select");
+prayer.id="prayer_"+day;
+prayer.innerHTML='<option value="">No prayer</option>';
+prayers.forEach(p=>{
+let op=document.createElement("option");
+op.value=p.name;
+op.textContent=p.name;
+prayer.appendChild(op);
+});
+prayer.value=s.prayer||"";
+
+let anthemLabel=document.createElement("label");
+anthemLabel.textContent="National Anthem";
+let anthemSelect=document.createElement("select");
+anthemSelect.id="anthem_"+day;
+anthemSelect.innerHTML=
+'<option value="yes">Include Anthem</option><option value="no">Do not include</option>';
+anthemSelect.value=s.anthem===false?"no":"yes";
+
+let songLabel=document.createElement("label");
+songLabel.textContent="National Song";
+let songSelect=document.createElement("select");
+songSelect.id="song_"+day;
+songSelect.innerHTML=
+'<option value="yes">Include National Song</option><option value="no">Do not include</option>';
+songSelect.value=s.song?"yes":"no";
+
+row.append(title,document.createTextNode("Prayer"),prayer,
+anthemLabel,anthemSelect,songLabel,songSelect);
+el.appendChild(row);
+});
+}
+
+function saveSchedule(){
+days.forEach(day=>{
+schedule[day]={
+prayer:document.getElementById("prayer_"+day).value,
+anthem:document.getElementById("anthem_"+day).value==="yes",
+song:document.getElementById("song_"+day).value==="yes"
+};
+});
+saveData();
+refresh();
+alert("Weekly schedule saved!");
+}
+
+function updateSpecialOptions(){
+let select=document.getElementById("specialPrayer");
+let current=select.value;
+select.innerHTML='<option value="">No prayer</option>';
+prayers.forEach(p=>{
+let op=document.createElement("option");
+op.value=p.name;
+op.textContent=p.name;
+select.appendChild(op);
+});
+select.value=current;
+}
+
+function saveSpecial(){
+let date=document.getElementById("specialDate").value;
+if(!date)return alert("Select a date.");
+
+special[date]={
+prayer:document.getElementById("specialPrayer").value,
+anthem:document.getElementById("specialAnthem").value==="yes",
+song:document.getElementById("specialSong").value==="yes"
+};
+
+saveData();
+refresh();
+alert("Special day schedule saved!");
+}
+
+function renderSpecial(){
+let el=document.getElementById("specialList");
+el.innerHTML="";
+
+Object.entries(special).forEach(([date,s])=>{
+let row=document.createElement("div");
+row.className="item";
+
+let txt=document.createElement("span");
+txt.textContent=date+" — "+(s.prayer||"No prayer")+
+" | Anthem: "+(s.anthem?"Yes":"No")+
+" | Song: "+(s.song?"Yes":"No");
+
+let b=document.createElement("button");
+b.className="secondary danger";
+b.textContent="Delete";
+b.onclick=()=>{
+delete special[date];
+saveData();
+refresh();
+};
+
+row.append(txt,b);
+el.appendChild(row);
+});
+}
+
+function saveSchool(){
+school=document.getElementById("schoolName").value.trim()||"My School";
+saveData();
+alert("School name saved!");
+}
+
+function load(){
+try{prayers=JSON.parse(localStorage.getItem("spPrayers"))||[];}catch(e){}
+try{anthem=JSON.parse(localStorage.getItem("spAnthem"))||null;}catch(e){}
+try{song=JSON.parse(localStorage.getItem("spSong"))||null;}catch(e){}
+try{schedule=JSON.parse(localStorage.getItem("spSchedule"))||{};}catch(e){}
+try{special=JSON.parse(localStorage.getItem("spSpecial"))||{};}catch(e){}
+
+school=localStorage.getItem("spSchool")||"My School";
+document.getElementById("schoolName").value=school;
+
+updateDate();
+refresh();
+}
+
+player.addEventListener("ended",()=>{
+if(sequence.length===0){
+document.getElementById("playStatus").textContent="Playback finished";
+}
+});
+
+load();
+</script>
+</body>
+</html>
